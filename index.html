@@ -1,0 +1,1125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Suivi crédits — iPhone style</title>
+<link rel="icon" href="data:," />
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  :root{
+    --bg-1:#030417;
+    --bg-2:#071634;
+    --accent:#7fd3ff;
+    --card:#07152a;
+    --muted:#9bb6c8;
+    --green:#28c76f;
+    --red: #ff5b5b;
+  }
+  /* Global */
+  html,body{height:100%;margin:0;font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+  body{
+    background-color: var(--bg-1);
+    
+    color: #d8eefb;
+    -webkit-font-smoothing:antialiased;
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+  }
+
+  /* Top header */
+  header{
+    padding:18px 18px 12px 18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+  }
+  header h1{
+    margin:0;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .total-balance-card {
+    background-color: var(--card);
+    border-radius: 10px;
+    padding: 8px 14px;
+    box-shadow: 0 4px 12px rgba(3,6,12,0.5);
+    border: 1px solid rgba(127,211,255,0.06);
+    text-align: center;
+  }
+  .total-balance-card .num {
+    margin-top: 2px;
+    color: #d8eefb;
+  }
+  .subtle{color:var(--muted);font-size:13px}
+
+  /* Main area */
+  main{
+    flex:1; 
+    padding: 0 16px 80px 16px; 
+    overflow:auto;
+    
+    background-image: url('https://i.postimg.cc/tCcbxDjK/IMG-0030.jpg');
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+  }
+  .cards{display:flex;flex-direction:column;gap:12px;margin-top:18px;}
+
+  /* Card */
+  .card{
+    background-color: var(--card);
+    border-radius:14px;padding:14px;box-shadow: 0 6px 18px rgba(3,6,12,0.6);
+    display:flex;flex-direction:column;border:1px solid rgba(127,211,255,0.06);
+  }
+  .card-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .card h3{
+    margin:0;
+    font-size:16px;
+    flex-grow: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .num{font-weight:600;font-size:16px}
+  .muted{color:var(--muted);font-size:13px}
+  
+  .page > .sheet {
+    background: linear-gradient(180deg, var(--card), #041226);
+    border: 1px solid rgba(127, 211, 255, 0.08);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 6px 18px rgba(3,6,12,0.6);
+    margin-top: 18px;
+  }
+  
+  /* Styles pour le statut du crédit */
+  .card-status {
+    display: flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .card-status::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+  }
+  .card-status.status-encours { color: var(--green); }
+  .card-status.status-encours::before { background-color: var(--green); }
+  .card-status.status-cloture { color: var(--red); }
+  .card-status.status-cloture::before { background-color: var(--red); }
+
+  /* Styles pour les cartes pliables (accordéon) */
+  .card-header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    gap: 12px;
+  }
+  .card-header-info {
+    flex-grow: 1;
+    overflow: hidden;
+  }
+  .card-body{
+    padding-top: 10px;
+    border-top: 1px solid rgba(127,211,255,0.08);
+    margin-top: 10px;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card.is-open .card-body{
+    display: flex;
+  }
+  .card-toggle-arrow{
+    font-size: 20px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .card .arrow-up { display: none; }
+  .card.is-open .arrow-down { display: none; }
+  .card.is-open .arrow-up { display: inline; }
+
+  .progress{
+    height:10px;background:rgba(255,255,255,0.03);border-radius:8px;overflow:hidden;
+    position:relative;
+  }
+  .progress > i{
+    display:block;height:100%;background:linear-gradient(90deg,var(--accent),#bdeeff);width:0%;
+    transition:width .6s ease;
+  }
+  .small{font-size:12px;color:var(--muted)}
+
+  .card-actions{display:flex;gap:8px;justify-content:flex-end}
+  .btn{
+    background:transparent;
+    border:1px solid rgba(127,211,255,0.12);
+    padding: 8px 12px;
+    border-radius:10px;
+    color:var(--accent);
+    font-weight:600;
+    font-size:13px;
+    cursor:pointer;
+    transition: background-color 0.2s ease;
+  }
+  .btn-icon {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn:hover {
+    background-color: rgba(127, 211, 255, 0.1);
+  }
+  .btn.danger {
+    border-color: rgba(255, 123, 123, 0.25);
+  }
+  .btn.danger:hover {
+    background-color: rgba(255, 123, 123, 0.15);
+  }
+  .btn-primary{
+    background:linear-gradient(90deg, rgba(127,211,255,0.08), rgba(127,211,255,0.04));
+    border:1px solid rgba(127,211,255,0.18);
+    color:#cff8ff;
+  }
+
+  /* Bottom nav */
+  nav.bottom-nav{
+    position:fixed;
+    left:0;
+    right:0;
+    bottom:0;
+    height:64px;
+    background-color: var(--bg-2);
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+    border-top:1px solid rgba(127,211,255,0.1);
+  }
+  .nav-item{display:flex;flex-direction:column;align-items:center;color:var(--muted);font-size:12px;text-decoration:none}
+  .nav-item.active{color:var(--accent);font-weight:700}
+
+  /* Modal / form */
+  .modal{
+    position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+    background:linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0.7));
+    padding:16px;
+  }
+  .modal .sheet{
+    width:100%;max-width:520px;border-radius:14px;background:linear-gradient(180deg,var(--card),#041226);
+    padding:18px;border:1px solid rgba(127,211,255,0.06);
+  }
+  .form-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input,select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit}
+  .two{flex: 1 1 48%}
+  .full{flex-basis:100%}
+  .muted-small{color:var(--muted);font-size:12px;margin-top:6px}
+
+  /* Table */
+  .sheet table, #simTableWrap table {
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+    table-layout: fixed;
+  }
+  .sheet th, .sheet td, #simTableWrap th, #simTableWrap td {
+    padding:8px 4px;
+    text-align:right;
+    border-bottom:1px dashed rgba(255,255,255,0.03)
+  }
+  .sheet th, #simTableWrap th {
+    color: var(--muted);
+    font-weight: 600;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    background: var(--card);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  #amortTable th:first-child, #amortTable td:first-child, #simTableWrap th:first-child, #simTableWrap td:first-child {
+    text-align: left;
+  }
+  #amortTable th:nth-child(1), #simTableWrap th:nth-child(1) { width: 10%; } /* # */
+  #amortTable th:nth-child(2), #simTableWrap th:nth-child(2) { width: 25%; } /* Mensualité */
+  #amortTable th:nth-child(3), #simTableWrap th:nth-child(3) { width: 20%; } /* Intérêts */
+  #amortTable th:nth-child(4), #simTableWrap th:nth-child(4) { width: 20%; } /* Principal */
+  #amortTable th:nth-child(5), #simTableWrap th:nth-child(5) { width: 25%; } /* Restant */
+  
+  .paid{background:linear-gradient(90deg, rgba(40,199,111,0.20), rgba(40,199,111,0.10));color:#e9fff0}
+  .small-center{font-size:12px;text-align:center;color:var(--muted)}
+
+  /* Styles pour la page de détails (amortissement) */
+  .back-arrow-link {
+    display: inline-block;
+    color: var(--accent);
+    cursor: pointer;
+    margin-bottom: 8px;
+    padding: 6px;
+    border-radius: 50%;
+    transition: background-color 0.2s ease;
+  }
+  .back-arrow-link:hover {
+    background-color: rgba(127, 211, 255, 0.1);
+  }
+  .amort-title-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .edit-credit-btn {
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+  .edit-credit-btn:hover {
+    color: var(--accent);
+  }
+  .table-accordion-wrapper {
+    margin-top: 18px;
+    border-top: 1px solid rgba(127,211,255,0.06);
+    padding-top: 14px;
+  }
+  .table-accordion-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .table-accordion-header h4 {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .table-accordion-body {
+    display: none;
+    margin-top: 12px;
+  }
+  .table-accordion-wrapper.is-open .table-accordion-body {
+    display: block;
+  }
+  .table-accordion-wrapper .arrow-up { display: none; }
+  .table-accordion-wrapper.is-open .arrow-down { display: none; }
+  .table-accordion-wrapper.is-open .arrow-up { display: inline; }
+  
+  /* Styles pour le clavier numérique personnalisé en modal */
+  .keypad-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+  .keypad-modal.is-open {
+    opacity: 1;
+    visibility: visible;
+  }
+  .keypad-sheet {
+    background: linear-gradient(180deg,var(--card),#041226);
+    border: 1px solid rgba(127,211,255,0.06);
+    width: 100%;
+    max-width: 320px;
+    padding: 18px;
+    border-radius: 14px;
+    transform: scale(0.95);
+    transition: transform 0.3s ease;
+  }
+  .keypad-modal.is-open .keypad-sheet {
+    transform: scale(1);
+  }
+  .keypad-output {
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: right;
+    font-size: 28px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 16px;
+    height: 54px;
+    overflow: hidden;
+  }
+  .keypad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .keypad-btn {
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--accent);
+    background: rgba(127,211,255,0.08);
+    border: 1px solid rgba(127,211,255,0.1);
+    border-radius: 12px;
+    padding: 16px 0;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .keypad-btn:active {
+    background: rgba(127,211,255,0.2);
+  }
+  .keypad-action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .keypad-confirm {
+    margin-top: 12px;
+  }
+
+  /* Responsive tweaks */
+  @media(min-width:720px){
+    main{max-width:720px;margin:0 auto}
+  }
+
+  /* helper */
+  .right {text-align:right}
+  .center {text-align:center}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Mes crédits</h1>
+  </div>
+  <div class="total-balance-card">
+    <div class="small muted">Solde total</div>
+    <div id="totalBalance" class="num">0 €</div>
+  </div>
+</header>
+
+<main id="app">
+  <!-- Home page -->
+  <section id="home" class="page">
+    <div class="cards" id="cardsList">
+      <!-- cards injected here -->
+    </div>
+    <div class="small-center muted-small" id="emptyHint">Ajoute un crédit pour commencer →</div>
+  </section>
+
+  <!-- Amortization page (details) -->
+  <section id="amort" class="page" style="display:none">
+    <div class="sheet" id="amortSheet">
+      <div>
+        <div id="backToHome" class="back-arrow-link">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        </div>
+        <div class="amort-title-header">
+          <h2 id="amortTitle">Amortissement</h2>
+          <div class="edit-credit-btn" id="editCurrentCreditBtn" title="Modifier ce crédit">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          </div>
+        </div>
+        <div class="muted" id="amortSubtitle">Détails du crédit</div>
+      </div>
+      <div style="margin-top:12px" id="amortSummary"></div>
+      
+      <div class="table-accordion-wrapper">
+        <div class="table-accordion-header">
+          <h4>Tableau d'amortissement</h4>
+          <div class="card-toggle-arrow">
+            <span class="arrow-down">▼</span>
+            <span class="arrow-up">▲</span>
+          </div>
+        </div>
+        <div class="table-accordion-body">
+          <div style="overflow-x:auto;max-height:60vh">
+            <table id="amortTable">
+              <thead><tr><th>#</th><th>Mensualité</th><th>Intérêts</th><th>Principal</th><th>Restant</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Simulation page -->
+  <section id="sim" class="page" style="display:none">
+    <div class="sheet">
+      <h2>Simulateur de crédit</h2>
+      <div class="muted-small">Choisis un type puis entre montant / durée / taux pour voir la mensualité et le tableau.</div>
+
+      <div style="margin-top:12px">
+        <label>Type</label>
+        <select id="simType">
+          <option value="hypothecaire">Hypothécaire</option>
+          <option value="auto">Auto</option>
+          <option value="personnel">Personnel</option>
+          <option value="renovation">Rénovation</option>
+        </select>
+      </div>
+
+      <div class="form-row" style="margin-top:8px">
+        <div class="two">
+          <label>Montant (€)</label>
+          <input id="simAmount" type="text" value="200000" inputmode="decimal" data-decimal="true">
+        </div>
+        <div class="two">
+          <label>Durée (mois)</label>
+          <input id="simMonths" type="text" value="240" inputmode="numeric">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="two">
+          <label>Taux annuel (%)</label>
+          <input id="simRate" type="text" value="2.1" inputmode="decimal" data-decimal="true">
+        </div>
+        <div class="two">
+          <label>Début (date)</label>
+          <input id="simStart" type="date" value="">
+        </div>
+      </div>
+
+      <div style="margin-top:10px;display:flex;gap:8px;">
+        <button class="btn btn-primary" id="runSim">Calculer</button>
+        <button class="btn" id="simToAdd">Enregistrer comme crédit</button>
+      </div>
+
+      <div id="simResult" style="margin-top:14px"></div>
+
+      <div style="margin-top:12px;overflow:auto;max-height:40vh" id="simTableWrap"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Add modal -->
+<div class="modal" id="modal">
+  <div class="sheet">
+    <h3>Ajouter un crédit</h3>
+    <div class="form-row">
+      <div class="two">
+        <label>Nom / titre</label>
+        <input id="c_title" placeholder="Ex: Prêt immobilier">
+      </div>
+      <div class="two">
+        <label>Type</label>
+        <select id="c_type">
+          <option value="hypothecaire">Hypothécaire</option>
+          <option value="auto">Auto</option>
+          <option value="personnel">Personnel</option>
+          <option value="autre">Autre</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="two">
+        <label>Montant emprunté (€)</label>
+        <input id="c_amount" type="text" value="100000" inputmode="decimal" data-decimal="true">
+      </div>
+      <div class="two">
+        <label>Taux annuel (%)</label>
+        <input id="c_rate" type="text" value="1.75" inputmode="decimal" data-decimal="true">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="two">
+        <label>Durée (mois)</label>
+        <input id="c_months" type="text" value="240" inputmode="numeric">
+      </div>
+      <div class="two">
+        <label>Date de début</label>
+        <input id="c_start" type="date" value="">
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+      <button class="btn" id="closeModal">Annuler</button>
+      <button class="btn btn-primary" id="saveCredit">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav" role="navigation">
+  <a class="nav-item active" data-target="home" href="#home" id="navHome">
+    <div style="font-size:18px">🏠</div>
+    <div>Accueil</div>
+  </a>
+  <a class="nav-item" data-target="sim" href="#sim" id="navSim">
+    <div style="font-size:18px">⚖️</div>
+    <div>Simuler</div>
+  </a>
+  <a class="nav-item" data-target="add" href="#" id="navAdd">
+    <div style="font-size:24px; line-height: 1; margin-bottom: -2px;">+</div>
+    <div>Ajouter</div>
+  </a>
+</nav>
+
+<!-- Clavier numérique personnalisé -->
+<div class="keypad-modal" id="keypadModal">
+  <div class="keypad-sheet">
+    <div class="keypad-output" id="keypadOutput"></div>
+    <div class="keypad-grid">
+      <button class="keypad-btn" data-key="1">1</button>
+      <button class="keypad-btn" data-key="2">2</button>
+      <button class="keypad-btn" data-key="3">3</button>
+      <button class="keypad-btn" data-key="4">4</button>
+      <button class="keypad-btn" data-key="5">5</button>
+      <button class="keypad-btn" data-key="6">6</button>
+      <button class="keypad-btn" data-key="7">7</button>
+      <button class="keypad-btn" data-key="8">8</button>
+      <button class="keypad-btn" data-key="9">9</button>
+      <button class="keypad-btn" data-key=".">.</button>
+      <button class="keypad-btn" data-key="0">0</button>
+      <button class="keypad-btn keypad-action-btn" data-key="backspace">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path><line x1="18" y1="9" x2="12" y2="15"></line><line x1="12" y1="9" x2="18" y2="15"></line></svg>
+      </button>
+    </div>
+    <div class="keypad-confirm">
+      <button class="btn btn-primary" id="keypadDone" style="width:100%; padding: 12px;">OK</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/*
+ App JS (single file):
+ - stocke crédits dans localStorage sous "credits_data"
+ - calcule mensualité et tableau d'amortissement
+ - met à jour progression automatiquement selon la date de début
+ - navigation par hash
+*/
+
+// Utilitaires: formattage
+function fmt(n){ // affichage en euros
+  return Number(n).toLocaleString('fr-FR', {style:'currency', currency:'EUR', maximumFractionDigits:2});
+}
+function toFixed2(n){ return Math.round(n*100)/100; }
+
+function formatDateToFrench(dateStr){
+  if(!dateStr) return '—';
+  const [year, month, day] = dateStr.split('-');
+  const date = new Date(year, month - 1, day);
+  return date.toLocaleDateString('fr-FR', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric'
+  });
+}
+
+function capitalizeFirstLetter(string) {
+  if (!string) return '';
+  return string.charAt(0).toUpperCase() + string.slice(1);
+}
+
+const formatValue = (input) => {
+  const rawValue = input.dataset.rawValue || '';
+  if (input.id.includes('amount')) {
+    input.value = rawValue ? Number(rawValue).toLocaleString('fr-FR') : '';
+  } else {
+    input.value = rawValue;
+  }
+};
+
+// Calcul mensualité (formule annuité) : P*r/(1-(1+r)^-n) ; r = monthly rate decimal
+function calcMonthlyPayment(P, annualRatePct, nMonths){
+  if(nMonths<=0) return 0;
+  const r = annualRatePct/100/12;
+  if(r===0) return toFixed2(P / nMonths);
+  const denom = 1 - Math.pow(1+r, -nMonths);
+  const m = P * r / denom;
+  return toFixed2(m);
+}
+
+// Génère tableau d'amortissement (array d'objets)
+function generateSchedule(P, annualRatePct, nMonths){
+  const r = annualRatePct/100/12;
+  let balance = toFixed2(P);
+  const m = calcMonthlyPayment(P, annualRatePct, nMonths);
+  const schedule = [];
+  for(let i=1;i<=nMonths;i++){
+    let interest = toFixed2(balance * r);
+    let principal = toFixed2(m - interest);
+    if(i===nMonths){
+      principal = toFixed2(balance);
+      const totalPay = toFixed2(interest + principal);
+      schedule.push({i, payment: totalPay, interest, principal, remaining: 0});
+      balance = 0;
+      break;
+    }
+    balance = toFixed2(balance - principal);
+    if(balance < 0) balance = 0;
+    schedule.push({i, payment: toFixed2(interest+principal), interest, principal, remaining: balance});
+  }
+  return {monthly: m, schedule};
+}
+
+// Storage
+const STORE_KEY = 'credits_data_v1';
+// MODIFICATION : Ajout d'une "migration" pour s'assurer que les anciens crédits ont un ID
+function loadCredits(){ 
+  try { 
+    const raw = localStorage.getItem(STORE_KEY); 
+    let credits = raw? JSON.parse(raw): [];
+    let needsSave = false;
+    credits = credits.map(c => {
+      if(!c.id){
+        c.id = Date.now() + Math.random();
+        needsSave = true;
+      }
+      return c;
+    });
+    if(needsSave) saveCredits(credits);
+    return credits;
+  } catch(e){return []} 
+}
+function saveCredits(arr){ localStorage.setItem(STORE_KEY, JSON.stringify(arr)); }
+
+// Helpers date -> months elapsed inclusive from start date to today
+function monthsElapsedSince(startDateStr){
+  if(!startDateStr) return 0;
+  const start = new Date(startDateStr); start.setHours(0,0,0,0);
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  if(today < start) return 0;
+  const yrs = today.getFullYear() - start.getFullYear();
+  const months = today.getMonth() - start.getMonth();
+  const days = today.getDate() - start.getDate();
+  let elapsed = yrs*12 + months;
+  if(days >= 0) elapsed += 1;
+  return Math.max(0, elapsed);
+}
+
+// Renderers
+const cardsList = document.getElementById('cardsList');
+const totalBalanceEl = document.getElementById('totalBalance');
+const emptyHint = document.getElementById('emptyHint');
+let editingId = null; // Remplacement de editingIndex par editingId
+
+function renderCards(){
+  let credits = loadCredits();
+  cardsList.innerHTML = '';
+  if(credits.length===0){ emptyHint.style.display='block'; totalBalanceEl.textContent = fmt(0); return; }
+  emptyHint.style.display='none';
+  
+  // Etape 1: Map pour calculer le solde restant de chaque crédit
+  const creditsWithBalance = credits.map(c => {
+    const {schedule} = generateSchedule(c.amount, c.rate, c.months);
+    const elapsed = monthsElapsedSince(c.startDate);
+    const monthsPaid = Math.min(elapsed, c.months);
+    let rem = 0;
+    if(schedule.length > 0){
+      let bal = c.amount;
+      for(let i=0;i<monthsPaid;i++){
+        const inter = toFixed2(bal * (c.rate/100/12));
+        const princ = toFixed2(calcMonthlyPayment(c.amount, c.rate, c.months) - inter);
+        bal = toFixed2(Math.max(0, bal - princ));
+      }
+      rem = bal;
+    }
+    return {...c, remaining: rem};
+  });
+
+  // MODIFICATION : Etape 2: Trier les crédits
+  creditsWithBalance.sort((a, b) => {
+    const aIsActive = a.remaining > 0;
+    const bIsActive = b.remaining > 0;
+    return (bIsActive - aIsActive); // Trie les actifs (true=1) avant les inactifs (false=0)
+  });
+
+  // Recalculer le total après le map
+  const totalRemaining = creditsWithBalance.reduce((sum, c) => sum + c.remaining, 0);
+
+  // Etape 3: Afficher les cartes triées
+  creditsWithBalance.forEach(c => {
+    const monthly = calcMonthlyPayment(c.amount, c.rate, c.months);
+    const elapsed = monthsElapsedSince(c.startDate);
+    const monthsPaid = Math.min(elapsed, c.months);
+    const remaining = c.remaining;
+
+    const statusClass = remaining > 0 ? 'status-encours' : 'status-cloture';
+    const statusText = remaining > 0 ? 'En cours' : 'Clôturé';
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="card-header-info">
+          <div class="card-status ${statusClass}">${statusText}</div>
+          <h3>${escapeHtml(c.title || 'Crédit')}</h3>
+        </div>
+        <div style="display: flex; align-items: center; gap: 16px; flex-shrink: 0;">
+          <div class="num">${fmt(c.amount)}</div>
+          <div class="card-toggle-arrow">
+            <span class="arrow-down">▼</span>
+            <span class="arrow-up">▲</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-row">
+          <div class="muted small">Date de début : ${formatDateToFrench(c.startDate)} • Taux annuel : ${toFixed2(c.rate)} %</div>
+        </div>
+        <div class="card-row">
+          <div>
+            <div class="small muted">Mensualité</div>
+            <div class="num">${fmt(monthly)}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="small muted">Restant</div>
+            <div class="num">${fmt(remaining)}</div>
+          </div>
+        </div>
+        <div>
+          <div class="progress" title="${monthsPaid} / ${c.months}">
+            <i style="width:${Math.min(100, Math.round((monthsPaid/c.months)*100))}%;"></i>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:6px">
+            <div class="small muted">${monthsPaid} mois payés</div>
+            <div class="small muted">${c.months} mois totaux</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+          <div class="small muted">Total prévu: ${fmt(calcTotalRepayment(c.amount, c.rate, c.months))}</div>
+          <div class="card-actions">
+            <button class="btn btn-icon" data-id="${c.id}" data-action="view" title="Voir les détails">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </button>
+            <button class="btn btn-icon danger" data-id="${c.id}" data-action="del" title="Supprimer le crédit">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ff7b7b"></circle><rect x="5" y="11" width="14" height="2.5" fill="#fff"></rect></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const header = card.querySelector('.card-header');
+    header.addEventListener('click', () => {
+      card.classList.toggle('is-open');
+    });
+    
+    // MODIFICATION : Les écouteurs utilisent maintenant data-id
+    card.querySelectorAll('button').forEach(btn=>{
+      btn.addEventListener('click', (ev)=>{
+        ev.stopPropagation(); 
+        const id = Number(btn.dataset.id);
+        const a = btn.dataset.action;
+        if(a === 'view') openAmort(id);
+        if(a === 'del') { if(confirm('Supprimer ce crédit ?')) { deleteCredit(id); } }
+      });
+    });
+
+    cardsList.appendChild(card);
+  });
+  totalBalanceEl.textContent = fmt(totalRemaining);
+}
+
+function calcTotalRepayment(P, rate, months){
+  const m = calcMonthlyPayment(P, rate, months);
+  return toFixed2(m * months);
+}
+
+function escapeHtml(s){ if(!s) return ''; return (''+s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+
+function addCredit(c){
+  const arr = loadCredits();
+  arr.push(c);
+  saveCredits(arr);
+  renderCards();
+}
+
+// MODIFICATION : `updateCredit` utilise l'ID
+function updateCredit(id, data) {
+  const arr = loadCredits();
+  const index = arr.findIndex(c => c.id === id);
+  if(index > -1){
+    arr[index] = {...arr[index], ...data};
+    saveCredits(arr);
+    renderCards();
+    openAmort(id);
+  }
+}
+
+// MODIFICATION : `deleteCredit` utilise l'ID
+function deleteCredit(id){
+  let arr = loadCredits();
+  arr = arr.filter(c => c.id !== id);
+  saveCredits(arr);
+  renderCards();
+}
+
+const amortSection = document.getElementById('amort');
+const amortTableBody = document.querySelector('#amortTable tbody');
+const amortTitle = document.getElementById('amortTitle');
+const amortSubtitle = document.getElementById('amortSubtitle');
+const amortSummary = document.getElementById('amortSummary');
+
+// MODIFICATION : `openAmort` utilise l'ID
+function openAmort(id){
+  const arr = loadCredits();
+  const c = arr.find(c => c.id === id);
+  if(!c) return alert('Crédit introuvable');
+  const {monthly, schedule} = generateSchedule(c.amount, c.rate, c.months);
+  const elapsed = monthsElapsedSince(c.startDate);
+
+  const paidPortion = schedule.slice(0, elapsed);
+  const totalInterestPaid = paidPortion.reduce((sum, row) => sum + row.interest, 0);
+  const totalPrincipalPaid = paidPortion.reduce((sum, row) => sum + row.principal, 0);
+
+  amortTitle.textContent = `${c.title || 'Crédit'} — Amortissement`;
+  amortSubtitle.textContent = `${capitalizeFirstLetter(c.type) || ''} • ${fmt(c.amount)} • ${toFixed2(c.rate)}% • ${c.months} mois`;
+  
+  amortSummary.innerHTML = `
+    <div class="small muted">Mensualité : <strong>${fmt(monthly)}</strong> • Total prévu : <strong>${fmt(calcTotalRepayment(c.amount, c.rate, c.months))}</strong></div>
+    <div class="small muted" style="margin-top: 4px;">Intérêts payés : <strong>${fmt(totalInterestPaid)}</strong> • Principal payé : <strong>${fmt(totalPrincipalPaid)}</strong></div>
+  `;
+  
+  amortTableBody.innerHTML = '';
+  schedule.forEach(row=>{
+    const tr = document.createElement('tr');
+    if(row.i <= elapsed) tr.classList.add('paid');
+    tr.innerHTML = `<td style="text-align:left">${row.i}</td>
+                    <td>${fmt(row.payment)}</td>
+                    <td>${fmt(row.interest)}</td>
+                    <td>${fmt(row.principal)}</td>
+                    <td>${fmt(row.remaining)}</td>`;
+    amortTableBody.appendChild(tr);
+  });
+  
+  document.getElementById('editCurrentCreditBtn').onclick = () => {
+    openEditModal(id);
+  };
+  
+  const accordionHeader = document.querySelector('#amort .table-accordion-header');
+  const accordionWrapper = document.querySelector('#amort .table-accordion-wrapper');
+  accordionHeader.onclick = () => {
+      accordionWrapper.classList.toggle('is-open');
+  };
+
+  showPage('amort');
+}
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.style.display='none');
+  const el = document.getElementById(name);
+  if(el) el.style.display='block';
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    n.classList.toggle('active', n.dataset.target === name);
+  });
+}
+
+const modal = document.getElementById('modal');
+
+// MODIFICATION : `openEditModal` utilise l'ID
+function openEditModal(id) {
+  const credits = loadCredits();
+  const creditToEdit = credits.find(c => c.id === id);
+  if (!creditToEdit) return;
+  editingId = id;
+  document.getElementById('c_title').value = creditToEdit.title;
+  document.getElementById('c_type').value = creditToEdit.type;
+  
+  ['amount', 'rate', 'months'].forEach(key => {
+    const input = document.getElementById(`c_${key}`);
+    input.dataset.rawValue = creditToEdit[key];
+    formatValue(input);
+  });
+  
+  document.getElementById('c_start').value = creditToEdit.startDate;
+  document.querySelector('#modal h3').textContent = 'Modifier le crédit';
+  modal.style.display = 'flex';
+}
+
+document.getElementById('closeModal').addEventListener('click', ()=> modal.style.display='none');
+document.getElementById('saveCredit').addEventListener('click', ()=>{
+  const data = {
+    title: document.getElementById('c_title').value || 'Crédit',
+    type: document.getElementById('c_type').value || '',
+    amount: Number(document.getElementById('c_amount').dataset.rawValue) || 0,
+    rate: Number(document.getElementById('c_rate').dataset.rawValue) || 0,
+    months: Number(document.getElementById('c_months').dataset.rawValue) || 0,
+    startDate: document.getElementById('c_start').value || new Date().toISOString().slice(0,10)
+  };
+  if(data.amount <= 0 || data.months <= 0) return alert('Montant et durée doivent être > 0');
+  
+  if (editingId !== null) {
+    updateCredit(editingId, data);
+  } else {
+    const newCredit = {...data, id: Date.now()};
+    addCredit(newCredit);
+  }
+  editingId = null;
+  modal.style.display='none';
+});
+
+document.getElementById('navAdd').addEventListener('click', (e) => {
+  e.preventDefault();
+  editingId = null; // Reset editing ID
+  document.querySelector('#modal h3').textContent = 'Ajouter un crédit';
+  document.getElementById('c_title').value='';
+  
+  const c_amount_input = document.getElementById('c_amount');
+  c_amount_input.dataset.rawValue = 100000;
+  formatValue(c_amount_input);
+  
+  const c_rate_input = document.getElementById('c_rate');
+  c_rate_input.dataset.rawValue = 1.75;
+  formatValue(c_rate_input);
+  
+  const c_months_input = document.getElementById('c_months');
+  c_months_input.dataset.rawValue = 240;
+  formatValue(c_months_input);
+
+  document.getElementById('c_start').value = new Date().toISOString().slice(0,10);
+  modal.style.display='flex';
+});
+
+document.getElementById('backToHome').addEventListener('click', ()=> showPage('home'));
+document.getElementById('navHome').addEventListener('click', (e)=>{ e.preventDefault(); showPage('home'); });
+document.getElementById('navSim').addEventListener('click', (e)=>{ e.preventDefault(); showPage('sim'); });
+
+const simType = document.getElementById('simType');
+const simAmount = document.getElementById('simAmount');
+const simMonths = document.getElementById('simMonths');
+const simRate = document.getElementById('simRate');
+const simStart = document.getElementById('simStart');
+const simResult = document.getElementById('simResult');
+const simTableWrap = document.getElementById('simTableWrap');
+
+function applyPreset(type){
+  if(type==='hypothecaire'){ simRate.dataset.rawValue = 2.1; simMonths.dataset.rawValue = 240; }
+  if(type==='auto'){ simRate.dataset.rawValue = 4.5; simMonths.dataset.rawValue = 84; }
+  if(type==='personnel'){ simRate.dataset.rawValue = 7.5; simMonths.dataset.rawValue = 60; }
+  if(type==='renovation'){ simRate.dataset.rawValue = 5.0; simMonths.dataset.rawValue = 120; }
+  formatValue(simRate);
+  formatValue(simMonths);
+}
+
+simType.addEventListener('change', ()=> applyPreset(simType.value));
+document.getElementById('runSim').addEventListener('click', ()=>{
+  const P = Number(simAmount.dataset.rawValue) || 0;
+  const months = Number(simMonths.dataset.rawValue) || 0;
+  const rate = Number(simRate.dataset.rawValue) || 0;
+  const start = simStart.value || new Date().toISOString().slice(0,10);
+  if(P<=0||months<=0) return alert('Montant et durée > 0');
+  const {monthly, schedule} = generateSchedule(P, rate, months);
+  simResult.innerHTML = `<div class="muted-small">Mensualité estimée : <strong>${fmt(monthly)}</strong> • Total : <strong>${fmt(calcTotalRepayment(P, rate, months))}</strong></div>`;
+  let html = '<table><thead><tr><th>#</th><th>Mensualité</th><th>Intérêts</th><th>Principal</th><th>Restant</th></tr></thead><tbody>';
+  schedule.slice(0,200).forEach(r=>{
+    html += `<tr><td style="text-align:left">${r.i}</td><td>${fmt(r.payment)}</td><td>${fmt(r.interest)}</td><td>${fmt(r.principal)}</td><td>${fmt(r.remaining)}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  simTableWrap.innerHTML = html;
+});
+
+document.getElementById('simToAdd').addEventListener('click', ()=>{
+  document.getElementById('c_title').value = `${capitalizeFirstLetter(simType.value)} (Sim.)`;
+  document.getElementById('c_type').value = simType.value;
+  
+  const c_amount_input = document.getElementById('c_amount');
+  c_amount_input.dataset.rawValue = simAmount.dataset.rawValue || 0;
+  formatValue(c_amount_input);
+  
+  const c_rate_input = document.getElementById('c_rate');
+  c_rate_input.dataset.rawValue = simRate.dataset.rawValue || 0;
+  formatValue(c_rate_input);
+  
+  const c_months_input = document.getElementById('c_months');
+  c_months_input.dataset.rawValue = simMonths.dataset.rawValue || 0;
+  formatValue(c_months_input);
+  
+  document.getElementById('c_start').value = simStart.value || new Date().toISOString().slice(0,10);
+  modal.style.display='flex';
+});
+
+(function init(){
+  // Initialisation de base
+  document.getElementById('c_start').value = new Date().toISOString().slice(0,10);
+  simStart.value = new Date().toISOString().slice(0,10);
+  
+  // === Logique du clavier numérique personnalisé ===
+  const keypadModal = document.getElementById('keypadModal');
+  const keypadOutput = document.getElementById('keypadOutput');
+  const keypadButtons = keypadModal.querySelectorAll('[data-key]');
+  let activeInput = null;
+
+  function openKeypad(inputElement) {
+    activeInput = inputElement;
+    keypadOutput.textContent = activeInput.dataset.rawValue || '0';
+    keypadModal.classList.add('is-open');
+  }
+
+  function closeKeypad() {
+    keypadModal.classList.remove('is-open');
+    activeInput = null;
+  }
+
+  function handleKeyPress(key) {
+    let currentValue = keypadOutput.textContent;
+    const isDecimal = activeInput.dataset.decimal === 'true';
+
+    if (key === 'backspace') {
+      currentValue = currentValue.slice(0, -1) || '0';
+    } else if (key === '.' && isDecimal && !currentValue.includes('.')) {
+      currentValue += '.';
+    } else if (!isNaN(parseInt(key))) {
+      if (currentValue === '0' && key !== '.') currentValue = '';
+      currentValue += key;
+    }
+    keypadOutput.textContent = currentValue;
+  }
+
+  keypadButtons.forEach(button => {
+    button.addEventListener('click', () => handleKeyPress(button.dataset.key));
+  });
+
+  document.getElementById('keypadDone').addEventListener('click', () => {
+    if (activeInput) {
+      activeInput.dataset.rawValue = keypadOutput.textContent;
+      formatValue(activeInput);
+    }
+    closeKeypad();
+  });
+
+  // === Attacher le clavier et initialiser les champs numériques ===
+  const numericInputs = document.querySelectorAll('input[inputmode]');
+  numericInputs.forEach(input => {
+    input.setAttribute('readonly', true);
+    input.dataset.rawValue = input.value;
+    formatValue(input);
+    input.addEventListener('click', (e) => {
+      e.preventDefault();
+      openKeypad(e.target);
+    });
+  });
+  
+  // Reste de l'initialisation
+  applyPreset(simType.value);
+  renderCards();
+
+  window.addEventListener('hashchange', ()=>{
+    const h = location.hash.replace('#','');
+    if(h==='sim' || h==='home') showPage(h);
+  });
+  modal.addEventListener('click', (e)=>{ if(e.target === modal) modal.style.display='none'; });
+  keypadModal.addEventListener('click', (e)=>{ if(e.target === keypadModal) closeKeypad(); });
+})();
+</script>
+</body>
+</html>
